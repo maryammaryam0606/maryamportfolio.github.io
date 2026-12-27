@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portfolio Template</title>
+  <style>
+    /* Color palette:
+       White (#FFFFFF) base mixed with:
+       - #FCFCFC (crisp surface)
+       - #F7567C (rose accent, primary CTAs, active filters)
+       - #FFFAE3 (warm cream callouts & highlights)
+       - #99E1D9 (mint-aqua accents & soft washes)
+       - #5D576B (primary typography, borders, SVG icons)
+    */
+    :root {
+      --white: #FFFFFF;
+      --surface: #FCFCFC;
+      --rose: #F7567C;
+      --cream: #FFFAE3;
+      --aqua: #99E1D9;
+      --plum: #5D576B;
+      --font-sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      color: var(--plum);
+      background-color: var(--white);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(153, 225, 217, 0.34) 0%, transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(247, 86, 124, 0.14) 0%, transparent 38%),
+        radial-gradient(circle at 52% 62%, rgba(255, 250, 227, 0.72) 0%, transparent 52%),
+        linear-gradient(180deg, var(--white) 0%, var(--surface) 45%, rgba(153, 225, 217, 0.16) 100%);
+      background-attachment: fixed;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    ::selection {
+      background: var(--aqua);
+      color: var(--plum);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1.5px solid var(--plum);
+    }
+
+    .nav-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--plum);
+    }
+
+    .brand-badge {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      border: 1.5px solid var(--plum);
+      background: var(--rose);
+      color: var(--white);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .brand-name {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .brand-loc {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      opacity: 0.85;
+    }
+
+    .nav-links {
+      display: none;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--plum);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .nav-links a:hover {
+      background: rgba(153, 225, 217, 0.35);
+    }
+
+    .nav-links a.cta-link {
+      background: var(--rose);
+      color: var(--white);
+      border: 1.5px solid var(--plum);
+      margin-left: 6px;
+    }
+
+    .nav-links a.cta-link:hover {
+      background: var(--plum);
+    }
+
+    .menu-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      border: 1.5px solid var(--plum);
+      background: var(--surface);
+      color: var(--plum);
+      cursor: pointer;
+    }
+
+    .mobile-menu {
+      display: none;
+      border-top: 1.5px solid var(--plum);
+      background: var(--cream);
+      padding: 12px 18px 18px;
+    }
+
+    .mobile-menu.open {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .mobile-menu a {
+      text-decoration: none;
+      color: var(--plum);
+      font-weight: 600;
+      padding: 10px 14px;
+      border-radius: 12px;
+    }
+
+    .mobile-menu a:hover {
+      background: rgba(153, 225, 217, 0.45);
+    }
+
+    .mobile-menu a.cta-link {
+      background: var(--rose);
+      color: var(--white);
+      border: 1.5px solid var(--plum);
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 44px;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 32px;
+      align-items: center;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--plum);
+      background: var(--cream);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    h1 {
+      margin: 16px 0 12px;
+      font-size: clamp(2rem, 5vw, 3.35rem);
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+    }
+
+    h1 span {
+      color: var(--rose);
+    }
+
+    .hero-copy {
+      margin: 0 0 20px;
+      font-size: 1.05rem;
+      max-width: 62ch;
+    }
+
+    .skill-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1.5px solid var(--plum);
+      background: var(--white);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip.aqua { background: rgba(153, 225, 217, 0.38); }
+    .chip.cream { background: var(--cream); }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-primary, .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1.5px solid var(--plum);
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--rose);
+      color: var(--white);
+    }
+
+    .btn-primary:hover {
+      background: var(--plum);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--white);
+      color: var(--plum);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(153, 225, 217, 0.35);
+    }
+
+    /* Profile Code Card */
+    .code-card {
+      border-radius: 24px;
+      border: 2px solid var(--plum);
+      background: var(--plum);
+      color: var(--white);
+      padding: 22px;
+      box-shadow: 0 18px 36px -20px rgba(93, 87, 107, 0.45);
+    }
+
+    .code-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 250, 227, 0.28);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--aqua);
+    }
+
+    .dots {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dots span {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+
+    .dots .d1 { background: var(--rose); }
+    .dots .d2 { background: var(--cream); }
+    .dots .d3 { background: var(--aqua); }
+
+    pre {
+      margin: 0;
+      overflow-x: auto;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--surface);
+    }
+
+    .kw { color: var(--aqua); }
+    .str { color: var(--cream); }
+    .accent { color: var(--rose); }
+
+    /* Sections */
+    section.block {
+      padding: 44px 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .eyebrow {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--rose);
+    }
+
+    h2 {
+      margin: 6px 0 0;
+      font-size: clamp(1.6rem, 3.2vw, 2.3rem);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 9px 15px;
+      border-radius: 12px;
+      border: 1.5px solid var(--plum);
+      background: var(--white);
+      color: var(--plum);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .filter-btn:hover {
+      background: rgba(153, 225, 217, 0.35);
+    }
+
+    .filter-btn.active {
+      background: var(--rose);
+      color: var(--white);
+    }
+
+    /* Grids & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .card {
+      border-radius: 20px;
+      border: 1.5px solid var(--plum);
+      background: var(--white);
+      padding: 22px;
+      transition: transform 0.2s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--cream);
+      border-color: var(--rose);
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1.5px solid var(--plum);
+      background: rgba(153, 225, 217, 0.32);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .tag.warm {
+      background: var(--cream);
+    }
+
+    .level {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--rose);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
+    }
+
+    .card p {
+      margin: 0;
+      font-size: 0.95rem;
+    }
+
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(93, 87, 107, 0.22);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+
+    .card-footer span {
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--plum);
+      background: var(--surface);
+    }
+
+    .hidden-item {
+      display: none !important;
+    }
+
+    /* Timeline */
+    .timeline {
+      position: relative;
+      border-left: 2.5px solid var(--plum);
+      padding-left: 24px;
+      margin-left: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .milestone {
+      position: relative;
+    }
+
+    .milestone::before {
+      content: "";
+      position: absolute;
+      left: -33px;
+      top: 24px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--rose);
+      border: 2.5px solid var(--white);
+      box-shadow: 0 0 0 1.5px var(--plum);
+    }
+
+    /* Contact */
+    .contact-box {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 28px;
+      border-radius: 26px;
+      border: 2px solid var(--plum);
+      background: var(--white);
+      padding: 26px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--plum);
+      background: var(--cream);
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 12px;
+    }
+
+    .meta-row.aqua {
+      background: rgba(153, 225, 217, 0.28);
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--plum);
+      background: var(--surface);
+      color: var(--plum);
+      font-family: inherit;
+      font-size: 14px;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: rgba(93, 87, 107, 0.65);
+    }
+
+    input:focus, textarea:focus {
+      outline: 2px solid var(--rose);
+      outline-offset: 1px;
+      background: var(--cream);
+    }
+
+    .form-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .feedback {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--plum);
+    }
+
+    .feedback.error {
+      color: var(--rose);
+    }
+
+    /* Footer */
+    footer {
+      margin-top: 32px;
+      border-top: 1.5px solid var(--plum);
+      background: var(--white);
+      padding: 20px 0;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .footer-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+    }
+
+    .footer-links a {
+      color: var(--plum);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--rose);
+    }
+
+    @media (min-width: 680px) {
+      .grid-2, .form-row {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .nav-links, .menu-btn {
+        display: none;
+      }
+      .nav-links {
+        display: flex;
+      }
+      .hero-grid {
+        grid-template-columns: 1.25fr 0.95fr;
+      }
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+      .contact-box {
+        grid-template-columns: 0.9fr 1.1fr;
+        padding: 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-wrap">
+      <a href="#top" class="brand">
+        <span class="brand-badge">PT</span>
+        <span>
+          <span class="brand-name">Your Name</span>
+          <span class="brand-loc">City, Country</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#capabilities">Capabilities</a>
+        <a href="#work">Work</a>
+        <a href="#milestones">Milestones</a>
+        <a href="#contact" class="cta-link">Contact</a>
+      </nav>
+
+      <button id="menuBtn" type="button" class="menu-btn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Toggle menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+          <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+
+    <div id="mobileMenu" class="mobile-menu">
+      <a href="#capabilities">Capabilities</a>
+      <a href="#work">Work</a>
+      <a href="#milestones">Milestones</a>
+      <a href="#contact" class="cta-link">Contact</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="pill">
+            <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
+              <circle cx="5" cy="5" r="5" fill="#F7567C" />
+            </svg>
+            Portfolio &bull; Template Structure
+          </div>
+          <h1>About Yourself, <span>Portfolio.</span></h1>
+          <p class="hero-copy">
+            A clean, generic portfolio structure for presenting who you are, how you organize capabilities, the work you ship, and where your journey stands.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#capabilities" class="btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+              </svg>
+              View Capabilities
+            </a>
+            <a href="#work" class="btn-secondary">Browse Work</a>
+            <a href="#milestones" class="btn-secondary">Milestones</a>
+            <a href="#contact" class="btn-secondary">Contact</a>
+          </div>
+        </div>
+
+        <aside class="code-card" aria-label="Template overview">
+          <div class="code-top">
+            <div class="dots">
+              <span class="d1"></span>
+              <span class="d2"></span>
+              <span class="d3"></span>
+            </div>
+            <span>portfolio.sections.json</span>
+          </div>
+          <pre><code>{
+  <span class="kw">"title"</span>: <span class="accent">"About Yourself"</span>,
+  <span class="kw">"subtitle"</span>: <span class="str">"Portfolio"</span>,
+  <span class="kw">"order"</span>: [<span class="str">"capabilities"</span>, <span class="str">"work"</span>, <span class="str">"milestones"</span>, <span class="str">"contact"</span>],
+  <span class="kw">"filters"</span>: [<span class="str">"all"</span>, <span class="str">"frontend"</span>, <span class="str">"design"</span>, <span class="str">"systems"</span>]
+}</code></pre>
+        </aside>
+      </div>
+    </section>
+
+    <div class="container">
+      <div id="categoryFilters" class="filter-bar" role="group" aria-label="Filter capabilities and work by category">
+        <button type="button" class="filter-btn active" data-category="all">All</button>
+        <button type="button" class="filter-btn" data-category="frontend">Frontend</button>
+        <button type="button" class="filter-btn" data-category="design">Design</button>
+        <button type="button" class="filter-btn" data-category="systems">Systems</button>
+      </div>
+    </div>
+
+    <section id="capabilities" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Core Areas</p>
+            <h2>Capabilities</h2>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="card filterable-item" data-category="frontend">
+            <div class="card-top">
+              <span class="tag">Skills</span>
+              <span class="level">Frontend</span>
+            </div>
+            <h3>Interface Engineering</h3>
+            <p>Placeholder template text describing responsive layouts, accessible controls, and predictable state behavior.</p>
+            <div class="card-footer">
+              <span>Slot A</span>
+              <span>Slot B</span>
+            </div>
+          </article>
+
+          <article class="card filterable-item" data-category="design">
+            <div class="card-top">
+              <span class="tag warm">Skills</span>
+              <span class="level">Design</span>
+            </div>
+            <h3>Visual Systems</h3>
+            <p>Placeholder template text outlining typography scales, color tokens, and reusable component patterns.</p>
+            <div class="card-footer">
+              <span>Tokens</span>
+              <span>Components</span>
+            </div>
+          </article>
+
+          <article class="card filterable-item" data-category="systems">
+            <div class="card-top">
+              <span class="tag">Skills</span>
+              <span class="level">Systems</span>
+            </div>
+            <h3>Workflow Architecture</h3>
+            <p>Placeholder template text summarizing documentation, modular boundaries, and maintainable delivery pipelines.</p>
+            <div class="card-footer">
+              <span>Structure</span>
+              <span>Reliability</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="work" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Selected Slots</p>
+            <h2>Work</h2>
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <article class="card filterable-item" data-category="frontend">
+            <div class="card-top">
+              <span class="tag">Skills</span>
+              <span class="level">Frontend</span>
+            </div>
+            <h3>Interactive Web Concept</h3>
+            <p>Generic placeholder copy for a client-side application, documentation hub, or editorial product.</p>
+            <div class="card-footer">
+              <span>Case 01</span>
+              <span>Template</span>
+            </div>
+          </article>
+
+          <article class="card filterable-item" data-category="design">
+            <div class="card-top">
+              <span class="tag warm">Skills</span>
+              <span class="level">Design</span>
+            </div>
+            <h3>Design Kit Blueprint</h3>
+            <p>Generic placeholder copy for a multi-surface visual system, layout grid, and usage guide.</p>
+            <div class="card-footer">
+              <span>Case 02</span>
+              <span>Template</span>
+            </div>
+          </article>
+
+          <article class="card filterable-item" data-category="systems">
+            <div class="card-top">
+              <span class="tag">Skills</span>
+              <span class="level">Systems</span>
+            </div>
+            <h3>Platform Foundation</h3>
+            <p>Generic placeholder copy for an internal tooling initiative, schema, or automation workflow.</p>
+            <div class="card-footer">
+              <span>Case 03</span>
+              <span>Template</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="milestones" class="block">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Progression</p>
+            <h2>Milestones</h2>
+          </div>
+        </div>
+
+        <div class="timeline">
+          <article class="card milestone">
+            <div class="card-top">
+              <span class="tag">Period One</span>
+              <span class="level">Stage 01</span>
+            </div>
+            <h3>Period One</h3>
+            <p>Generic placeholder description for early foundations, core exploration, and initial portfolio builds.</p>
+          </article>
+
+          <article class="card milestone">
+            <div class="card-top">
+              <span class="tag warm">Period Two</span>
+              <span class="level">Stage 02</span>
+            </div>
+            <h3>Period Two</h3>
+            <p>Generic placeholder description for broader ownership, cross-functional work, and repeatable systems.</p>
+          </article>
+
+          <article class="card milestone">
+            <div class="card-top">
+              <span class="tag">Current</span>
+              <span class="level">Stage 03</span>
+            </div>
+            <h3>Current</h3>
+            <p>Generic placeholder description for ongoing focus areas, refinement, and upcoming collaborations.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="block">
+      <div class="container">
+        <div class="contact-box">
+          <div>
+            <p class="eyebrow">Contact</p>
+            <h2>Get in Touch</h2>
+            <p>Generic contact block ready for your preferred channels, timezone, and inquiry notes.</p>
+
+            <div class="meta-row">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M17.657 16.657L13.414 20.9a2 2 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z" />
+                <circle cx="12" cy="11" r="3" />
+              </svg>
+              <span>Location Placeholder</span>
+            </div>
+
+            <div class="meta-row aqua">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10" />
+              </svg>
+              <span>Languages / Channels</span>
+            </div>
+          </div>
+
+          <form id="contactForm" novalidate>
+            <div class="form-row">
+              <div>
+                <label for="nameInput">Name</label>
+                <input id="nameInput" name="name" type="text" placeholder="your name" required />
+              </div>
+              <div>
+                <label for="emailInput">Email</label>
+                <input id="emailInput" name="email" type="email" placeholder="@gmail.com" required />
+              </div>
+            </div>
+
+            <div>
+              <label for="messageInput">Message</label>
+              <textarea id="messageInput" name="message" rows="4" placeholder="your messsage" required></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary">Send Message</button>
+              <span id="formStatus" class="feedback" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-wrap">
+      <span>&copy; <span id="yearSpan">2026</span> Portfolio Template</span>
+      <div class="footer-links">
+        <a href="#work">Capabilities &amp; Work</a>
+        <a href="#milestones">Milestones</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      try {
+        var yearSpan = document.getElementById("yearSpan");
+        if (yearSpan) {
+          yearSpan.textContent = String(new Date().getFullYear());
+        }
+
+        var menuBtn = document.getElementById("menuBtn");
+        var mobileMenu = document.getElementById("mobileMenu");
+        if (menuBtn && mobileMenu) {
+          menuBtn.addEventListener("click", function () {
+            var isOpen = mobileMenu.classList.toggle("open");
+            menuBtn.setAttribute("aria-expanded", String(isOpen));
+          });
+
+          var mobileLinks = mobileMenu.querySelectorAll("a");
+          for (var i = 0; i < mobileLinks.length; i++) {
+            mobileLinks[i].addEventListener("click", function () {
+              mobileMenu.classList.remove("open");
+              menuBtn.setAttribute("aria-expanded", "false");
+            });
+          }
+        }
+
+        var filterButtons = document.querySelectorAll("#categoryFilters .filter-btn");
+        var filterableItems = document.querySelectorAll(".filterable-item");
+
+        function applyCategoryFilter(category) {
+          for (var i = 0; i < filterButtons.length; i++) {
+            var btn = filterButtons[i];
+            btn.classList.toggle("active", btn.getAttribute("data-category") === category);
+          }
+          for (var j = 0; j < filterableItems.length; j++) {
+            var item = filterableItems[j];
+            var itemCat = item.getAttribute("data-category");
+            var show = category === "all" || itemCat === category;
+            item.classList.toggle("hidden-item", !show);
+          }
+        }
+
+        for (var k = 0; k < filterButtons.length; k++) {
+          filterButtons[k].addEventListener("click", function () {
+            var cat = this.getAttribute("data-category") || "all";
+            applyCategoryFilter(cat);
+          });
+        }
+
+        var form = document.getElementById("contactForm");
+        var statusEl = document.getElementById("formStatus");
+        if (form && statusEl) {
+          form.addEventListener("submit", function (event) {
+            event.preventDefault();
+            var nameInput = document.getElementById("nameInput");
+            var emailInput = document.getElementById("emailInput");
+            var messageInput = document.getElementById("messageInput");
+
+            var nameVal = nameInput ? nameInput.value.trim() : "";
+            var emailVal = emailInput ? emailInput.value.trim() : "";
+            var msgVal = messageInput ? messageInput.value.trim() : "";
+
+            if (!nameVal || !emailVal || !msgVal) {
+              statusEl.className = "feedback error";
+              statusEl.textContent = "Please complete your name, email, and message.";
+              return;
+            }
+
+            if (emailVal.indexOf("@") === -1 || emailVal.indexOf(".") === -1) {
+              statusEl.className = "feedback error";
+              statusEl.textContent = "Please enter a valid email address.";
+              return;
+            }
+
+            statusEl.className = "feedback";
+            statusEl.textContent = "Thanks, " + nameVal + ". Your message is ready.";
+            form.reset();
+          });
+        }
+      } catch (err) {
+        var fallbackStatus = document.getElementById("formStatus");
+        if (fallbackStatus) {
+          fallbackStatus.className = "feedback error";
+          fallbackStatus.textContent = "An interactive error occurred.";
+        }
+      }
+    });
+  </script>
+</body>
+</html>
