@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CinePlex — Фильмы и сериалы онлайн</title>
+  <!-- Favicon (favicon.io compatible + inline SVG fallback for Apps Script/preview) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232AB7CA'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Arial,sans-serif' font-weight='900' font-size='30' fill='%23FFFFFF'%3ECP%3C/text%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <style>
+    :root {
+      --bg: #F4F4F8;
+      --nav: #E6E6EA;
+      --card: #FFFFFF;
+      --teal: #2AB7CA;
+      --lavender: #BCB6FF;
+      --mint: #A9FFF7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #d4d4dc;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Inter, sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+    a { color: inherit; text-decoration: none; }
+    button, select, input, textarea { font-family: inherit; }
+
+    .container { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+
+    /* Promo Bar */
+    .promo-bar {
+      background: linear-gradient(90deg, var(--teal), var(--lavender), var(--mint));
+      color: #0f172a;
+      font-size: 12px;
+      padding: 8px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      border-bottom: 1px solid rgba(42, 183, 202, 0.35);
+    }
+    .badge-hot {
+      background: var(--teal);
+      color: #fff;
+      font-weight: 900;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+    }
+    .countdown {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 800;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid var(--teal);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+    .promo-btn {
+      background: var(--teal);
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      padding: 5px 12px;
+      font-weight: 800;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--nav);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 20px;
+      color: var(--text);
+    }
+    .logo-box {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--teal), var(--lavender));
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 13px;
+    }
+    .logo span.accent { color: var(--teal); }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #334155;
+    }
+    nav a:hover { color: var(--teal); }
+    .nav-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .search-input {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 13px;
+      width: 185px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--teal); }
+    .select-ctrl {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--lavender);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .admin-btn {
+      display: none;
+      background: var(--lavender);
+      color: #0f172a;
+      border: 1px solid #9e96f7;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .admin-btn.visible { display: inline-flex; align-items: center; gap: 4px; }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      min-height: 62vh;
+      display: flex;
+      align-items: flex-end;
+      background: radial-gradient(circle at 75% 30%, rgba(169,255,247,0.9), rgba(188,182,255,0.65) 45%, var(--bg) 88%);
+      border-bottom: 1px solid var(--border);
+    }
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 72px 20px 56px;
+    }
+    .hero-tags { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .tag-top1 { background: var(--teal); color: #fff; font-size: 11px; font-weight: 900; padding: 3px 9px; border-radius: 6px; }
+    .tag-tier { background: var(--lavender); color: #0f172a; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 6px; }
+    .tag-match { color: #0d9488; font-size: 13px; font-weight: 800; }
+    .hero h1 { margin: 0 0 10px; font-size: clamp(32px, 6vw, 58px); font-weight: 900; line-height: 1.05; }
+    .hero-meta { display: flex; flex-wrap: wrap; gap: 10px; font-size: 14px; color: var(--muted); margin-bottom: 12px; }
+    .hero-desc { max-width: 640px; color: #334155; line-height: 1.55; margin: 0 0 22px; font-size: 15px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    .btn-primary {
+      background: var(--teal);
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 24px;
+      font-weight: 900;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: var(--lavender);
+      color: #0f172a;
+      border: 1px solid #a29af8;
+      border-radius: 10px;
+      padding: 12px 20px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .btn-mint {
+      background: var(--mint);
+      color: #0f172a;
+      border: 2px solid var(--teal);
+      border-radius: 50%;
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Sections & Rows */
+    section.block { padding: 42px 0; border-bottom: 1px solid var(--nav); }
+    .section-title {
+      margin: 0 0 18px;
+      font-size: 24px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .row-scroll {
+      display: flex;
+      gap: 18px;
+      overflow-x: auto;
+      padding: 8px 0 14px;
+    }
+    .rank-wrap {
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      min-width: 225px;
+      padding-left: 58px;
+    }
+    .rank-num {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      font-size: 112px;
+      line-height: 0.8;
+      font-weight: 900;
+      color: var(--bg);
+      -webkit-text-stroke: 4px var(--teal);
+      user-select: none;
+    }
+
+    /* Cards */
+    .poster-card {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      min-width: 170px;
+      aspect-ratio: 2 / 3;
+      border-radius: 14px;
+      border: 1px solid rgba(42, 183, 202, 0.35);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .poster-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+    .poster-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15,23,42,0.92) 0%, rgba(15,23,42,0.35) 55%, rgba(15,23,42,0.45) 100%);
+      z-index: 1;
+    }
+    .poster-top, .poster-body {
+      position: relative;
+      z-index: 2;
+    }
+    .poster-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 14px 28px rgba(42, 183, 202, 0.25);
+    }
+    .poster-top { display: flex; justify-content: space-between; align-items: center; }
+    .pill-biz { background: var(--mint); color: #0f172a; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px; }
+    .pill-free { background: var(--lavender); color: #0f172a; font-size: 10px; font-weight: 900; padding: 2px 6px; border-radius: 5px; }
+    .poster-btn {
+      margin-top: 8px;
+      width: 100%;
+      padding: 8px;
+      border-radius: 8px;
+      border: 0;
+      background: var(--teal);
+      color: #fff;
+      font-weight: 900;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Catalog Toolbar & Grid */
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+    .input-ctrl {
+      background: #fff;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 18px;
+    }
+
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .plan-card {
+      position: relative;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+    }
+    .plan-card.featured {
+      background: linear-gradient(180deg, var(--mint), #FFFFFF);
+      border: 2px solid var(--teal);
+    }
+    .plan-ribbon {
+      position: absolute;
+      top: -12px;
+      right: 20px;
+      background: var(--lavender);
+      color: #0f172a;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .price-big { font-size: 38px; font-weight: 900; margin: 12px 0; }
+    .price-old { font-size: 16px; color: var(--muted); text-decoration: line-through; margin-left: 6px; font-weight: 600; }
+
+    /* Download Box */
+    .download-box {
+      background: linear-gradient(90deg, var(--nav), var(--mint), var(--lavender));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 32px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 28px 16px;
+      background: var(--nav);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(15, 23, 42, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      color: var(--text);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(15,23,42,0.25);
+    }
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--nav);
+    }
+    .close-btn {
+      background: var(--nav);
+      border: 0;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-weight: 900;
+      cursor: pointer;
+    }
+    .player-screen {
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      color: #fff;
+      border-radius: 14px;
+      padding: 40px 20px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .admin-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      font-size: 13px;
+    }
+    .admin-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--bg);
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      background: var(--text);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- PROMO BAR -->
+  <div class="promo-bar">
+    <span class="badge-hot">HOT -30%</span>
+    <span>Рождественская скидка 30% на Business-план: <strong>$3.50/мес</strong> вместо <s>$5.00</s></span>
+    <span class="countdown" id="countdown">05д 12ч 44м 30с</span>
+    <button class="promo-btn" onclick="document.getElementById('pricing').scrollIntoView({behavior:'smooth'})">Забрать скидку</button>
+  </div>
+
+  <!-- HEADER -->
+  <header>
+    <div class="nav-inner">
+      <a class="logo" href="#top">
+        <span class="logo-box" title="CinePlex Favicon">
+          <svg width="20" height="20" viewBox="0 0 64 64" aria-hidden="true">
+            <rect width="64" height="64" rx="14" fill="#2AB7CA"/>
+            <text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" font-family="Arial,sans-serif" font-weight="900" font-size="30" fill="#FFFFFF">CP</text>
+          </svg>
+        </span>
+        Cine<span class="accent">Plex</span>
+      </a>
+      <nav>
+        <a href="#top">Главная</a>
+        <a href="#top10">Топ-10</a>
+        <a href="#catalog">Каталог</a>
+        <a href="#pricing">Тарифы</a>
+        <a href="#download">Скачать</a>
+      </nav>
+      <div class="nav-controls">
+        <input id="header-search" class="search-input" type="text" placeholder="Поиск фильмов..." oninput="renderCatalog()" />
+        <select id="role-select" class="select-ctrl" onchange="setRole(this.value)">
+          <option value="guest">Гость</option>
+          <option value="free">Free (720p)</option>
+          <option value="business">Business (1080p)</option>
+          <option value="admin">Админ</option>
+        </select>
+        <button id="admin-btn" class="admin-btn" onclick="openAdmin()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          Админка
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section id="top" class="hero">
+    <div class="hero-content">
+      <div class="hero-tags">
+        <span class="tag-top1">TOP-1 В МИРЕ</span>
+        <span class="tag-tier">Business 1080p</span>
+        <span class="tag-match">98% совпадение</span>
+      </div>
+      <h1>Avengers: Doomsday</h1>
+      <div class="hero-meta">
+        <span>2026</span>
+        <span>· США</span>
+        <span>· Фантастика, Экшн</span>
+        <span>· 2ч 45мин</span>
+        <span>· ★ 9.4</span>
+      </div>
+      <p class="hero-desc">
+        Мультивселенная на грани уничтожения. Самая ожидаемая мировая премьера уже в каталоге CinePlex в качестве Full HD 1080p.
+      </p>
+      <div class="hero-actions">
+        <button class="btn-primary" onclick="openPlayer(1)">▶ Смотреть</button>
+        <button class="btn-secondary" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'})">Весь каталог</button>
+        <button class="btn-mint" title="В мой список" onclick="toast('Добавлено в «Мой список»!')">+</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOP 10 -->
+  <section id="top10" class="block">
+    <div class="container">
+      <h2 class="section-title"><span class="badge-hot">TOP 10</span> Сейчас на CinePlex</h2>
+      <div id="top10-row" class="row-scroll"></div>
+    </div>
+  </section>
+
+  <!-- CATALOG -->
+  <section id="catalog" class="block">
+    <div class="container">
+      <h2 class="section-title">Каталог и поиск</h2>
+      <div class="toolbar">
+        <select id="type-filter" class="input-ctrl" onchange="renderCatalog()">
+          <option value="all">Все типы</option>
+          <option value="movie">Фильмы</option>
+          <option value="series">Сериалы</option>
+        </select>
+        <select id="country-filter" class="input-ctrl" onchange="renderCatalog()">
+          <option value="all">Все страны</option>
+          <option value="США">США</option>
+          <option value="Испания">Испания</option>
+          <option value="Франция">Франция</option>
+          <option value="Россия">Россия</option>
+        </select>
+        <select id="tier-filter" class="input-ctrl" onchange="renderCatalog()">
+          <option value="all">Любой тариф</option>
+          <option value="free">Free (720p)</option>
+          <option value="business">Business (1080p)</option>
+        </select>
+      </div>
+      <div id="catalog-grid" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="block">
+    <div class="container">
+      <h2 class="section-title" style="justify-content:center">Тарифы CinePlex</h2>
+      <div class="pricing-grid">
+        <div class="plan-card">
+          <h3 style="margin:0">Free</h3>
+          <div class="price-big">$0 <span style="font-size:14px;color:var(--muted)">/мес</span></div>
+          <ul style="padding-left:18px;color:var(--muted);line-height:1.9;font-size:14px">
+            <li>Основной каталог фильмов и сериалов</li>
+            <li>Качество до 720p HD</li>
+            <li>Возможна реклама</li>
+          </ul>
+          <button class="btn-secondary" style="width:100%" onclick="setRole('free');toast('Выбран план Free (720p)')">Выбрать Free</button>
+        </div>
+        <div class="plan-card featured">
+          <span class="plan-ribbon">Скидка 30%</span>
+          <h3 style="margin:0">Business</h3>
+          <div class="price-big">$3.50 <span class="price-old">$5.00</span> <span style="font-size:14px;color:var(--muted)">/мес</span></div>
+          <ul style="padding-left:18px;color:#0f172a;line-height:1.9;font-size:14px">
+            <li><strong>1080p Full HD</strong></li>
+            <li>Эксклюзивные премьеры</li>
+            <li>Без рекламы</li>
+          </ul>
+          <button class="btn-primary" style="width:100%" onclick="setRole('business');toast('Активирован план Business (1080p)!')">Оформить Business</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section id="download" class="block">
+    <div class="container">
+      <div class="download-box">
+        <div style="max-width:560px">
+          <h2 class="section-title">Скачайте приложение CinePlex</h2>
+          <p style="color:#334155;font-size:14px;line-height:1.5">Смотрите на iOS, Android, Windows и macOS. Сканируйте QR-код для быстрой установки.</p>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:14px">
+            <button class="btn-primary" onclick="toast('Ссылка App Store скопирована')"> App Store</button>
+            <button class="btn-secondary" onclick="toast('Ссылка Google Play скопирована')">▶ Google Play</button>
+            <button class="btn-secondary" onclick="toast('Установщик Windows / macOS')">💻 Desktop</button>
+          </div>
+        </div>
+        <div style="background:#fff;padding:12px;border-radius:14px;text-align:center">
+          <svg width="110" height="110" viewBox="0 0 110 110">
+            <rect width="110" height="110" fill="#fff"/>
+            <rect x="8" y="8" width="30" height="30" fill="#0f172a"/>
+            <rect x="13" y="13" width="20" height="20" fill="#fff"/>
+            <rect x="18" y="18" width="10" height="10" fill="#2AB7CA"/>
+            <rect x="72" y="8" width="30" height="30" fill="#0f172a"/>
+            <rect x="77" y="13" width="20" height="20" fill="#fff"/>
+            <rect x="82" y="18" width="10" height="10" fill="#2AB7CA"/>
+            <rect x="8" y="72" width="30" height="30" fill="#0f172a"/>
+            <rect x="13" y="77" width="20" height="20" fill="#fff"/>
+            <rect x="18" y="82" width="10" height="10" fill="#2AB7CA"/>
+            <rect x="46" y="46" width="18" height="18" fill="#BCB6FF"/>
+            <rect x="72" y="54" width="12" height="12" fill="#0f172a"/>
+            <rect x="52" y="78" width="16" height="16" fill="#0f172a"/>
+          </svg>
+          <div style="font-size:11px;font-weight:800;margin-top:4px">CinePlex App</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 CinePlex · Каталог синхронизируется с Google Таблицами / CSV</footer>
+
+  <!-- PLAYER MODAL -->
+  <div id="player-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 id="player-title" style="margin:0">Плеер</h3>
+          <div id="player-meta" style="font-size:12px;color:var(--muted)"></div>
+        </div>
+        <button class="close-btn" onclick="closeModal('player-modal')">✕</button>
+      </div>
+      <div id="player-screen" class="player-screen"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <span style="font-size:12px;color:var(--muted)">Защищённый CDN-поток</span>
+        <select id="quality-select" class="select-ctrl" onchange="changeQuality(this.value)">
+          <option value="480p">480p</option>
+          <option value="720p">720p HD</option>
+          <option value="1080p">1080p Full HD (Business)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADMIN MODAL -->
+  <div id="admin-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0">Админ-панель CinePlex</h3>
+          <div style="font-size:12px;color:var(--muted)">Редактирование каталога + экспорт CSV (Excel/Sheets) и JSON</div>
+        </div>
+        <button class="close-btn" onclick="closeModal('admin-modal')">✕</button>
+      </div>
+      <div class="admin-form">
+        <input id="adm-title" class="input-ctrl" placeholder="Название" />
+        <select id="adm-type" class="input-ctrl">
+          <option value="movie">movie</option>
+          <option value="series">series</option>
+        </select>
+        <input id="adm-country" class="input-ctrl" placeholder="Страна" value="США" />
+        <input id="adm-year" class="input-ctrl" type="number" value="2026" />
+        <input id="adm-genre" class="input-ctrl" placeholder="Жанр" value="Фантастика" />
+        <input id="adm-poster" class="input-ctrl" placeholder="URL обложки (постера)" />
+        <select id="adm-tier" class="input-ctrl">
+          <option value="free">free</option>
+          <option value="business">business</option>
+        </select>
+        <button class="btn-primary" onclick="addCatalogItem()">+ Добавить</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+        <button class="btn-secondary" onclick="exportCSV()">Экспорт CSV (Excel)</button>
+        <button class="btn-secondary" onclick="exportJSON()">Экспорт JSON</button>
+      </div>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const defaultData = [
+      { id: 1, rank: 1, title: 'Avengers: Doomsday', type: 'movie', country: 'США', year: 2026, genre: 'Фантастика, Экшн', duration: '2ч 45мин', rating: 9.4, tier: 'business', colors: ['#0b2545', '#2AB7CA'], poster: 'https://placehold.co/400x600/0b2545/A9FFF7?text=AVENGERS%0ADOOMSDAY%0A2026' },
+      { id: 2, rank: 2, title: 'Dune: Messiah', type: 'movie', country: 'США', year: 2026, genre: 'Фантастика', duration: '2ч 38мин', rating: 9.1, tier: 'business', colors: ['#78350f', '#f59e0b'], poster: 'https://placehold.co/400x600/78350f/fde68a?text=DUNE%0AMESSIAH%0A2026' },
+      { id: 3, rank: 3, title: 'La Casa de Papel: Berlín', type: 'series', country: 'Испания', year: 2026, genre: 'Криминал', duration: '2 сезона', rating: 8.8, tier: 'business', colors: ['#7f1d1d', '#ef4444'], poster: 'https://placehold.co/400x600/7f1d1d/FFFFFF?text=LA+CASA%0ADE+PAPEL%0ABERL%C3%8DN' },
+      { id: 4, rank: 4, title: 'Lupin', type: 'series', country: 'Франция', year: 2026, genre: 'Триллер', duration: '3 сезона', rating: 8.7, tier: 'business', colors: ['#1e1b4b', '#BCB6FF'], poster: 'https://placehold.co/400x600/1e1b4b/e0e7ff?text=LUPIN%0AFRANCE' },
+      { id: 5, rank: 5, title: 'Spider-Man: Beyond', type: 'movie', country: 'США', year: 2026, genre: 'Экшн', duration: '2ч 14мин', rating: 8.9, tier: 'business', colors: ['#991b1b', '#2AB7CA'], poster: 'https://placehold.co/400x600/991b1b/A9FFF7?text=SPIDER-MAN%0ABEYOND' },
+      { id: 6, rank: 6, title: 'La Sociedad de la Nieve', type: 'movie', country: 'Испания', year: 2025, genre: 'Драма', duration: '2ч 24мин', rating: 8.6, tier: 'free', colors: ['#334155', '#e2e8f0'], poster: 'https://placehold.co/400x600/334155/FFFFFF?text=LA+SOCIEDAD%0ADE+LA+NIEVE' },
+      { id: 7, rank: 7, title: 'Le Comte de Monte-Cristo', type: 'movie', country: 'Франция', year: 2025, genre: 'Приключения', duration: '2ч 58мин', rating: 8.8, tier: 'free', colors: ['#1e293b', '#BCB6FF'], poster: 'https://placehold.co/400x600/1e293b/fde68a?text=MONTE-CRISTO%0A2025' },
+      { id: 8, rank: 8, title: 'Горизонт Ориона', type: 'movie', country: 'Россия', year: 2026, genre: 'Фантастика', duration: '2ч 18мин', rating: 8.5, tier: 'free', colors: ['#0f172a', '#2AB7CA'], poster: 'https://placehold.co/400x600/0f172a/2AB7CA?text=ORION%0AHORIZON' },
+      { id: 9, rank: 9, title: 'Stranger Things: Final', type: 'series', country: 'США', year: 2026, genre: 'Фантастика', duration: '5 сезон', rating: 9.0, tier: 'business', colors: ['#3b0764', '#ef4444'], poster: 'https://placehold.co/400x600/3b0764/fca5a5?text=STRANGER%0ATHINGS+5' },
+      { id: 10, rank: 10, title: 'El Hoyo 2', type: 'movie', country: 'Испания', year: 2025, genre: 'Триллер', duration: '1ч 40мин', rating: 8.2, tier: 'free', colors: ['#18181b', '#2AB7CA'], poster: 'https://placehold.co/400x600/18181b/A9FFF7?text=EL+HOYO+2' }
+    ];
+
+    let data = defaultData;
+    try {
+      const saved = localStorage.getItem('cineplex_catalog');
+      if (saved) data = JSON.parse(saved);
+    } catch (e) {}
+
+    let role = 'guest';
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.style.display = 'block';
+      clearTimeout(window._t);
+      window._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+    }
+
+    function saveData() {
+      try { localStorage.setItem('cineplex_catalog', JSON.stringify(data)); } catch (e) {}
+    }
+
+    function setRole(newRole) {
+      role = newRole;
+      document.getElementById('role-select').value = newRole;
+      document.getElementById('admin-btn').classList.toggle('visible', newRole === 'admin');
+      toast('Роль: ' + newRole.toUpperCase());
+    }
+
+    function cardHTML(item) {
+      const posterUrl = item.poster || `https://placehold.co/400x600/1e293b/2AB7CA?text=${encodeURIComponent(item.title)}`;
+      return `
+        <div class="poster-card" style="background:linear-gradient(155deg, ${item.colors[0]}, #0f172a 75%, ${item.colors[1]})" onclick="openPlayer(${item.id})">
+          <img class="poster-img" src="${posterUrl}" alt="${item.title}" loading="lazy" onerror="this.style.display='none'" />
+          <div class="poster-overlay"></div>
+          <div class="poster-top">
+            <span class="${item.tier === 'business' ? 'pill-biz' : 'pill-free'}">${item.tier === 'business' ? '1080p' : '720p'}</span>
+            <span style="font-size:12px;font-weight:800">★ ${item.rating}</span>
+          </div>
+          <div class="poster-body">
+            <div style="font-size:11px;opacity:0.9">${item.country} · ${item.year}</div>
+            <div style="font-weight:900;font-size:15px;margin-top:2px">${item.title}</div>
+            <div style="font-size:11px;opacity:0.85;margin-top:2px">${item.genre}</div>
+            <button class="poster-btn" type="button">▶ Смотреть</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderTop10() {
+      const sorted = [...data].sort((a, b) => a.rank - b.rank).slice(0, 10);
+      document.getElementById('top10-row').innerHTML = sorted.map(item => `
+        <div class="rank-wrap">
+          <span class="rank-num">${item.rank}</span>
+          ${cardHTML(item)}
+        </div>
+      `).join('');
+    }
+
+    function renderCatalog() {
+      const q = (document.getElementById('header-search').value || '').toLowerCase();
+      const type = document.getElementById('type-filter').value;
+      const country = document.getElementById('country-filter').value;
+      const tier = document.getElementById('tier-filter').value;
+      const filtered = data.filter(item => {
+        const okType = type === 'all' || item.type === type;
+        const okCountry = country === 'all' || item.country === country;
+        const okTier = tier === 'all' || item.tier === tier;
+        const okQuery = (item.title + ' ' + item.genre + ' ' + item.country + ' ' + item.year).toLowerCase().includes(q);
+        return okType && okCountry && okTier && okQuery;
+      });
+      document.getElementById('catalog-grid').innerHTML = filtered.length
+        ? filtered.map(cardHTML).join('')
+        : '<div style="color:var(--muted);padding:20px">Ничего не найдено.</div>';
+    }
+
+    function openPlayer(id) {
+      const item = data.find(x => x.id === id);
+      if (!item) return;
+      document.getElementById('player-title').textContent = item.title;
+      document.getElementById('player-meta').textContent = `${item.country} · ${item.year} · ${item.genre} · ${item.duration}`;
+      const screen = document.getElementById('player-screen');
+      const qSel = document.getElementById('quality-select');
+
+      if (role === 'guest') {
+        screen.innerHTML = `<div style="font-size:32px">🔐</div><h4>Войдите для просмотра</h4><p style="font-size:13px;opacity:0.85">Выберите Free (720p) или Business (1080p) в шапке.</p><button class="btn-primary" onclick="setRole('free');openPlayer(${id})">Войти как Free (720p)</button>`;
+      } else if (item.tier === 'business' && role === 'free') {
+        screen.innerHTML = `<div style="font-size:32px">⭐</div><h4>Эксклюзив Business</h4><p style="font-size:13px;opacity:0.85">Доступно подписчикам Business ($3.50/мес по акции) в 1080p.</p><button class="btn-primary" onclick="setRole('business');openPlayer(${id})">Включить Business (Демо)</button>`;
+      } else {
+        const q = (role === 'business' || role === 'admin') ? '1080p' : '720p';
+        qSel.value = q;
+        screen.innerHTML = `<div style="font-size:40px">▶</div><h3 style="margin:8px 0">${item.title} · ${q}</h3><div style="font-size:12px;color:#A9FFF7">CDN STREAM ACTIVE</div>`;
+      }
+      document.getElementById('player-modal').classList.add('open');
+    }
+
+    function changeQuality(q) {
+      if (q === '1080p' && role === 'free') {
+        document.getElementById('quality-select').value = '720p';
+        toast('1080p доступно только на плане Business!');
+        return;
+      }
+      toast('Качество: ' + q);
+    }
+
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function openAdmin() {
+      renderAdminList();
+      document.getElementById('admin-modal').classList.add('open');
+    }
+
+    function renderAdminList() {
+      document.getElementById('admin-list').innerHTML = data.map(item => `
+        <div class="admin-row">
+          <div><strong>#${item.rank} ${item.title}</strong> <span style="color:var(--muted)">(${item.country}, ${item.year}, ${item.tier})</span></div>
+          <button class="close-btn" style="width:auto;padding:0 10px;border-radius:8px" onclick="deleteItem(${item.id})">Удалить</button>
+        </div>
+      `).join('');
+    }
+
+    function addCatalogItem() {
+      const title = document.getElementById('adm-title').value.trim();
+      if (!title) return toast('Введите название');
+      const posterInput = document.getElementById('adm-poster').value.trim();
+      data.push({
+        id: Date.now(),
+        rank: data.length + 1,
+        title,
+        type: document.getElementById('adm-type').value,
+        country: document.getElementById('adm-country').value.trim() || 'США',
+        year: Number(document.getElementById('adm-year').value) || 2026,
+        genre: document.getElementById('adm-genre').value.trim() || 'Драма',
+        duration: '2ч 00мин',
+        rating: 8.5,
+        tier: document.getElementById('adm-tier').value,
+        colors: ['#1e293b', '#2AB7CA'],
+        poster: posterInput || `https://placehold.co/400x600/1e293b/2AB7CA?text=${encodeURIComponent(title)}`
+      });
+      document.getElementById('adm-title').value = '';
+      document.getElementById('adm-poster').value = '';
+      saveData(); renderTop10(); renderCatalog(); renderAdminList();
+      toast('Добавлено!');
+    }
+
+    function deleteItem(id) {
+      data = data.filter(x => x.id !== id);
+      saveData(); renderTop10(); renderCatalog(); renderAdminList();
+      toast('Удалено');
+    }
+
+    function downloadFile(name, content, type) {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([content], { type }));
+      a.download = name;
+      a.click();
+    }
+
+    function exportCSV() {
+      const header = 'id,rank,title,type,country,year,genre,duration,rating,tier';
+      const rows = data.map(i => `${i.id},${i.rank},"${i.title}",${i.type},${i.country},${i.year},"${i.genre}",${i.duration},${i.rating},${i.tier}`);
+      downloadFile('cineplex_catalog.csv', [header, ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      toast('CSV скачан');
+    }
+
+    function exportJSON() {
+      downloadFile('cineplex_catalog.json', JSON.stringify(data, null, 2), 'application/json');
+      toast('JSON скачан');
+    }
+
+    // Countdown
+    let secs = 5 * 86400 + 12 * 3600 + 44 * 60 + 30;
+    setInterval(() => {
+      if (secs > 0) secs--;
+      const d = Math.floor(secs / 86400);
+      const h = Math.floor((secs % 86400) / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      const s = secs % 60;
+      document.getElementById('countdown').textContent =
+        `${String(d).padStart(2,'0')}д ${String(h).padStart(2,'0')}ч ${String(m).padStart(2,'0')}м ${String(s).padStart(2,'0')}с`;
+    }, 1000);
+
+    renderTop10();
+    renderCatalog();
+  </script>
+</body>
+</html>
